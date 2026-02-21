@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NZ South Island Trip 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500&display=swap');
+        body { font-family: 'Noto Sans JP', sans-serif; background-color: #f0f7ff; }
+        .ice-blue-gradient { background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); }
+        .glass-morphism { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.3); }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .tab-active { color: #0369a1; border-bottom: 3px solid #0369a1; }
+        .banner-height { height: 250px; }
+    </style>
+</head>
+<body class="text-slate-700">
+    <div id="app" class="max-w-md mx-auto min-h-screen relative pb-20 shadow-2xl bg-white">
+        
+        <header class="relative w-full banner-height overflow-hidden">
+            <img src="XXX" alt="New Zealand" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-b from-transparent to-blue-900/30"></div>
+            
+            <nav class="absolute bottom-4 right-4 flex space-x-2">
+                <button @click="currentTab = 'itinerary'" :class="{'bg-white text-blue-600': currentTab==='itinerary'}" class="p-3 rounded-full glass-morphism shadow-lg transition-all">
+                    <i data-lucide="map-pin"></i>
+                </button>
+                <button @click="currentTab = 'info'" :class="{'bg-white text-blue-600': currentTab==='info'}" class="p-3 rounded-full glass-morphism shadow-lg transition-all">
+                    <i data-lucide="info"></i>
+                </button>
+                <button @click="currentTab = 'shopping'" :class="{'bg-white text-blue-600': currentTab==='shopping'}" class="p-3 rounded-full glass-morphism shadow-lg transition-all">
+                    <i data-lucide="shopping-basket"></i>
+                </button>
+                <button @click="currentTab = 'expenses'" :class="{'bg-white text-blue-600': currentTab==='expenses'}" class="p-3 rounded-full glass-morphism shadow-lg transition-all">
+                    <i data-lucide="circle-dollar-sign"></i>
+                </button>
+            </nav>
+        </header>
+
+        <main class="px-4 py-6">
+            
+            <div v-if="currentTab === 'itinerary'">
+                <div class="ice-blue-gradient p-4 rounded-2xl mb-6 flex justify-between items-center shadow-sm">
+                    <div>
+                        <p class="text-xs text-blue-600 font-medium">紐西蘭南島 · 當前天氣</p>
+                        <h2 class="text-2xl font-bold text-blue-900">14°C</h2>
+                    </div>
+                    <div class="text-right">
+                        <i data-lucide="cloud-sun" class="w-10 h-10 text-blue-500 ml-auto"></i>
+                        <p class="text-xs">體感 12°C · 晴時多雲</p>
+                    </div>
+                </div>
+
+                <div class="flex overflow-x-auto hide-scrollbar space-x-4 mb-8">
+                    <div v-for="day in days" :key="day.date" 
+                         @click="selectedDate = day.date"
+                         :class="selectedDate === day.date ? 'bg-blue-600 text-white shadow-blue-200' : 'bg-white text-slate-400'"
+                         class="flex-shrink-0 w-16 h-20 rounded-2xl flex flex-col items-center justify-center shadow-md transition-all">
+                        <span class="text-xs uppercase font-bold">{{ day.weekday }}</span>
+                        <span class="text-2xl font-bold">{{ day.dayNum }}</span>
+                    </div>
+                </div>
+
+                <div id="itinerary-list" class="space-y-6">
+                    <div v-for="(item, index) in filteredItinerary" :key="item.id" class="relative">
+                        <div class="bg-white rounded-2xl p-4 shadow-sm border border-blue-50">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="px-2 py-1 rounded-md text-[10px] bg-blue-100 text-blue-600 font-bold">{{ item.category }}</span>
+                                <span class="text-xs text-slate-400">{{ item.time }}</span>
+                            </div>
+                            <h3 class="font-bold text-lg text-slate-800">{{ item.name }}</h3>
+                            <p v-if="item.note" class="text-sm text-slate-500 mt-1">📝 {{ item.note }}</p>
+                            
+                            <button @click="openNav(item.name)" class="mt-4 w-full py-2 bg-blue-50 text-blue-600 rounded-xl text-sm font-medium flex items-center justify-center">
+                                <i data-lucide="navigation" class="w-4 h-4 mr-2"></i> 開始導航
+                            </button>
+                        </div>
+
+                        <div v-if="index < filteredItinerary.length - 1" class="ml-8 my-2 border-l-2 border-dashed border-blue-200 py-2 pl-6">
+                            <div class="flex items-center text-xs text-blue-400">
+                                <i data-lucide="car" class="w-3 h-3 mr-1"></i> 車程: {{ item.transitTime || '30分鐘' }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div v-if="currentTab === 'info'" class="space-y-6">
+                <div class="bg-white p-5 rounded-3xl shadow-sm border border-blue-50">
+                    <h3 class="font-bold mb-4 flex items-center"><i data-lucide="refresh-cw" class="mr-2 w-5 h-5"></i> 匯率換算 (NZD to TWD)</h3>
+                    <div class="flex items-center space-x-4">
+                        <input v-model="nzdAmount" type="number" class="w-full bg-blue-50 rounded-xl p-3 outline-none" placeholder="紐幣 NZD">
+                        <i data-lucide="arrow-right"></i>
+                        <div class="w-full bg-slate-50 rounded-xl p-3 text-blue-700 font-bold">
+                            NT$ {{ (nzdAmount * 19.5).toFixed(0) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div v-if="currentTab === 'shopping'" class="text-center py-20 text-slate-400">
+                <i data-lucide="shopping-bag" class="mx-auto w-12 h-12 mb-2 opacity-20"></i>
+                購物清單功能開發中...
+            </div>
+
+        </main>
+
+        <button class="fixed bottom-6 right-6 w-14 h-14 bg-blue-600 text-white rounded-full shadow-2xl flex items-center justify-center">
+            <i data-lucide="plus" class="w-8 h-8"></i>
+        </button>
+    </div>
+
+    <script>
+        const { createApp, ref, computed, onMounted } = Vue;
+
+        createApp({
+            setup() {
+                const currentTab = ref('itinerary');
+                const selectedDate = ref('2026-03-25');
+                const nzdAmount = ref(0);
+
+                const days = [
+                    { date: '2026-03-25', weekday: 'Wed', dayNum: '25' },
+                    { date: '2026-03-26', weekday: 'Thu', dayNum: '26' },
+                    { date: '2026-03-27', weekday: 'Fri', dayNum: '27' },
+                    { date: '2026-03-28', weekday: 'Sat', dayNum: '28' },
+                    { date: '2026-03-29', weekday: 'Sun', dayNum: '29' },
+                ];
+
+                const itineraryData = ref([
+                    { id: 1, date: '2026-03-25', time: '13:50', category: '航班', name: '桃園機場 T1 報到', note: '15:50 國泰航空 CX443', transitTime: '2h 40m' },
+                    { id: 2, date: '2026-03-26', time: '12:50', category: '抵達', name: '基督城國際機場', note: '辦理入境與拿行李', transitTime: '1h' },
+                    { id: 3, date: '2026-03-26', time: '13:50', category: '租車', name: 'KATE TRAVEL 租車', note: '2023 Mitsubishi Outlander', transitTime: '3h' },
+                    { id: 4, date: '2026-03-26', time: '18:30', category: '住宿', name: 'Tekapo1929 - Braemar', note: 'Check-in', transitTime: '' },
+                ]);
+
+                const filteredItinerary = computed(() => {
+                    return itineraryData.value.filter(item => item.date === selectedDate.value);
+                });
+
+                const openNav = (location) => {
+                    window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(location)}`, '_blank');
+                };
+
+                onMounted(() => {
+                    lucide.createIcons();
+                    const el = document.getElementById('itinerary-list');
+                    if (el) Sortable.create(el, { animation: 150 });
+                });
+
+                return { currentTab, selectedDate, days, filteredItinerary, nzdAmount, openNav };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
